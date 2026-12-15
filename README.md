@@ -20,9 +20,9 @@ When the app shows **Auto** with the *Smart* sub-mode, the cloud reports
 `autoPro`. Home Assistant shows that as `auto`, and the humidifier entity's
 `device_mode` attribute keeps the exact value.
 
-The VeSync cloud often reports the old value for several seconds after a
+The VeSync cloud can keep reporting the old value for a few minutes after a
 change. The integration shows the value you set right away and keeps it for up
-to 45 seconds until the cloud catches up.
+to 4 minutes until the cloud catches up.
 
 ## Install
 

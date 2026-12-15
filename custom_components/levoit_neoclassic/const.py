@@ -32,4 +32,4 @@ REPORTED_MODE_MAP = {
 }
 
 # How long a value we just set wins over a cloud status that has not caught up.
-PENDING_SECONDS = 45
+PENDING_SECONDS = 240

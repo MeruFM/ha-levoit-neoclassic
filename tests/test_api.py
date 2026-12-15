@@ -50,7 +50,7 @@ def test_commands():
     assert cmd_target_humidity(50) == ("setTargetHumidity", {"targetHumidity": 50, "id": 0})
     with pytest.raises(ValueError):
         cmd_target_humidity(90)
-    assert cmd_mist_level(9)[1] == {"virtualLevel": 9, "levelType": "mist", "id": 0}
+    assert cmd_mist_level(9)[1] == {"levelIdx": 0, "virtualLevel": 9, "levelType": "mist"}
     with pytest.raises(ValueError):
         cmd_mist_level(0)
     assert cmd_night_light(False) == (

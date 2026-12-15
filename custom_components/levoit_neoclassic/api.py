@@ -205,7 +205,9 @@ def cmd_mist_level(level: int) -> tuple[str, dict]:
     level = int(round(level))
     if not MIN_MIST_LEVEL <= level <= MAX_MIST_LEVEL:
         raise ValueError(f"Mist level must be {MIN_MIST_LEVEL}-{MAX_MIST_LEVEL}")
-    return "setVirtualLevel", {"virtualLevel": level, "levelType": "mist", "id": 0}
+    # Same shape pyvesync uses for the other camelCase humidifiers
+    # (Superior 6000S, OasisMist 1000S, Sprout). "id": 0 is rejected.
+    return "setVirtualLevel", {"levelIdx": 0, "virtualLevel": level, "levelType": "mist"}
 
 
 def cmd_display(on: bool) -> tuple[str, dict]:

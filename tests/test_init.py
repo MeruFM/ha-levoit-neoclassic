@@ -77,7 +77,7 @@ async def test_commands(hass: HomeAssistant, mock_client):
         {"entity_id": "number.plant_humidifier_mist_level", "value": 7}, blocking=True,
     )
     mock_client.send.assert_awaited_with(
-        DEVICE, ("setVirtualLevel", {"virtualLevel": 7, "levelType": "mist", "id": 0})
+        DEVICE, ("setVirtualLevel", {"levelIdx": 0, "virtualLevel": 7, "levelType": "mist"})
     )
 
     await hass.services.async_call(
