@@ -10,7 +10,7 @@ integration and does not touch the devices that integration already handles.
 | Entity | What it does |
 | --- | --- |
 | Humidifier | On/off, mode (auto, manual, sleep), target humidity 30–80%, current humidity, action (humidifying/idle/off) |
-| Mist level (number) | 1–9 |
+| Mist level (number) | 1–5 |
 | Night light (light) | On/off, brightness, white colour temperature 1700–5500 K |
 | Display (switch) | Front display on/off |
 | Humidity (sensor) | The humidifier's built-in humidity reading |
@@ -66,9 +66,9 @@ commands are `setSwitch`, `setHumidityMode`, `setTargetHumidity`,
 and the observations recorded by
 [ha-vesync-extended](https://github.com/smokey-live/ha-vesync-extended).
 
-Not yet confirmed on a real unit: mode changes and mist-level writes. Power,
-target humidity, display and the night light commands were confirmed by
-ha-vesync-extended on a `LUH-N451S-WUS`.
+Confirmed on a `LUH-N451S-WUS`: mode changes and mist levels 1–5 (6–9 are
+rejected with code 11000000). Power, target humidity, display and the night
+light commands were also confirmed by ha-vesync-extended on the same model.
 
 ## Development
 

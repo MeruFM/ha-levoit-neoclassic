@@ -158,7 +158,7 @@ def parse_status(result: dict[str, Any]) -> NeoClassicState:
         reported_mode=mode if isinstance(mode, str) else None,
         humidity=_int(result.get("humidity"), 0, 100),
         target_humidity=_int(result.get("targetHumidity"), 0, 100),
-        mist_level=_int(result.get("virtualLevel"), 0, MAX_MIST_LEVEL),
+        mist_level=_int(result.get("virtualLevel"), 0, 9),
         display=_bool(result.get("screenSwitch")),
         water_lacks=_bool(result.get("waterLacksState")),
         water_tank_lifted=_bool(result.get("waterTankLifted")),
@@ -201,7 +201,7 @@ def cmd_mode(mode: str) -> tuple[str, dict]:
 
 
 def cmd_mist_level(level: int) -> tuple[str, dict]:
-    """Set the mist level, 1-9."""
+    """Set the mist level, 1-5."""
     level = int(round(level))
     if not MIN_MIST_LEVEL <= level <= MAX_MIST_LEVEL:
         raise ValueError(f"Mist level must be {MIN_MIST_LEVEL}-{MAX_MIST_LEVEL}")

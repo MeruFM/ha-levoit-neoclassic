@@ -24,7 +24,7 @@ async def async_setup_entry(
 
 
 class NeoClassicMistLevel(NeoClassicEntity, NumberEntity):
-    """Mist level 1-9. Setting it puts the humidifier in manual mode."""
+    """Mist level 1-5. Setting it puts the humidifier in manual mode."""
 
     _attr_translation_key = "mist_level"
     _attr_native_min_value = MIN_MIST_LEVEL
