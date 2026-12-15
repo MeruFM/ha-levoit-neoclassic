@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Levoit NeoClassic",
+        "description": "Use the VeSync account that is already set up in Home Assistant, or sign in with a VeSync email and password.",
+        "menu_options": {
+          "existing": "Use the VeSync integration's account",
+          "credentials": "Sign in with email and password"
+        }
+      },
+      "existing": {
+        "title": "Use the VeSync integration's account",
+        "description": "The login is read from that entry. Your other VeSync devices stay in the VeSync integration.",
+        "data": { "source_entry_id": "VeSync account" }
+      },
+      "credentials": {
+        "title": "Sign in to VeSync",
+        "data": { "username": "Email", "password": "Password" }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to VeSync again",
+        "data": { "username": "Email", "password": "Password" }
+      }
+    },
+    "error": {
+      "invalid_auth": "VeSync did not accept the email or password.",
+      "cannot_connect": "Could not reach VeSync. Try again later.",
+      "no_devices": "No NeoClassic 450S humidifier was found on this VeSync account.",
+      "unknown_entry": "That VeSync entry no longer exists."
+    },
+    "abort": {
+      "already_configured": "This VeSync account is already added.",
+      "reauth_successful": "Signed in again.",
+      "wrong_account": "Sign in with the same VeSync account as before."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": { "poll_interval": "Seconds between status updates" }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "water_lacks": { "name": "Water low" },
+      "water_tank_lifted": { "name": "Water tank removed" }
+    },
+    "light": { "night_light": { "name": "Night light" } },
+    "number": { "mist_level": { "name": "Mist level" } },
+    "switch": { "display": { "name": "Display" } },
+    "humidifier": {
+      "humidifier": {
+        "state_attributes": {
+          "mode": {
+            "state": { "auto": "Auto", "manual": "Manual", "sleep": "Sleep" }
+          }
+        }
+      }
+    }
+  }
+}

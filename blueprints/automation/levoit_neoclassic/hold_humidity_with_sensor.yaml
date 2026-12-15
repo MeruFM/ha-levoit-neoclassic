@@ -1,0 +1,106 @@
+blueprint:
+  name: Hold humidity with a separate sensor
+  description: >
+    Turns a humidifier on when a separate humidity sensor drops below the
+    target and off when it rises above it. Use a sensor away from the
+    humidifier (by the plants, for example), since the humidifier's own sensor
+    reads high next to the mist. The humidifier is put in manual mode at the
+    chosen mist level so its own sensor does not stop it early.
+  domain: automation
+  input:
+    humidifier:
+      name: Humidifier
+      selector:
+        entity:
+          domain: humidifier
+    sensor:
+      name: Humidity sensor
+      selector:
+        entity:
+          domain: sensor
+          device_class: humidity
+    target:
+      name: Target humidity
+      default: 50
+      selector:
+        number:
+          min: 30
+          max: 80
+          unit_of_measurement: "%"
+    band:
+      name: Band
+      description: Turn on below target minus this, off above target plus this.
+      default: 3
+      selector:
+        number:
+          min: 1
+          max: 10
+          unit_of_measurement: "%"
+    mist_level:
+      name: Mist level
+      description: Mist level to run at (1-9). Needs the humidifier's mist level entity.
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 9
+    mist_level_entity:
+      name: Mist level entity (optional)
+      default: []
+      selector:
+        entity:
+          domain: number
+          multiple: true
+
+mode: queued
+max: 3
+
+trigger:
+  - platform: state
+    entity_id: !input sensor
+  - platform: time_pattern
+    minutes: "/10"
+
+variables:
+  sensor_entity: !input sensor
+  humidifier_entity: !input humidifier
+  target: !input target
+  band: !input band
+  mist_level_entities: !input mist_level_entity
+  humidity: "{{ states(sensor_entity) | float(-1) }}"
+
+condition:
+  - condition: template
+    value_template: "{{ humidity >= 0 }}"
+
+action:
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ humidity < (target - band) and not is_state(humidifier_entity, 'on') }}"
+        sequence:
+          - service: humidifier.turn_on
+            target:
+              entity_id: !input humidifier
+          - delay: 2
+          - service: humidifier.set_mode
+            target:
+              entity_id: !input humidifier
+            data:
+              mode: manual
+          - if:
+              - condition: template
+                value_template: "{{ mist_level_entities | count > 0 }}"
+            then:
+              - service: number.set_value
+                target:
+                  entity_id: !input mist_level_entity
+                data:
+                  value: !input mist_level
+      - conditions:
+          - condition: template
+            value_template: "{{ humidity > (target + band) and is_state(humidifier_entity, 'on') }}"
+        sequence:
+          - service: humidifier.turn_off
+            target:
+              entity_id: !input humidifier
