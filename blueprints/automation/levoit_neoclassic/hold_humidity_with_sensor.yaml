@@ -44,6 +44,20 @@ blueprint:
         number:
           min: 1
           max: 5
+    pause_method:
+      name: How to stop misting
+      description: >
+        "Idle" keeps the humidifier powered and switches it to Auto with a 30%
+        target, so it stops misting and the night light stays on. "Power off"
+        turns the humidifier off, which also turns its night light off.
+      default: idle
+      selector:
+        select:
+          options:
+            - label: Idle (keeps the night light on)
+              value: idle
+            - label: Power off
+              value: power_off
     mist_level_entity:
       name: Mist level entity (optional)
       default: []
@@ -67,6 +81,9 @@ variables:
   target: !input target
   band: !input band
   mist_level_entities: !input mist_level_entity
+  pause_method: !input pause_method
+  is_on: "{{ is_state(humidifier_entity, 'on') }}"
+  is_manual: "{{ is_on and state_attr(humidifier_entity, 'mode') == 'manual' }}"
   humidity: "{{ states(sensor_entity) | float(-1) }}"
 
 condition:
@@ -75,14 +92,19 @@ condition:
 
 action:
   - choose:
-      - conditions:
+      - alias: Too dry, start misting
+        conditions:
           - condition: template
-            value_template: "{{ humidity < (target - band) and not is_state(humidifier_entity, 'on') }}"
+            value_template: "{{ humidity < (target - band) and not is_manual }}"
         sequence:
-          - service: humidifier.turn_on
-            target:
-              entity_id: !input humidifier
-          - delay: 2
+          - if:
+              - condition: template
+                value_template: "{{ not is_on }}"
+            then:
+              - service: humidifier.turn_on
+                target:
+                  entity_id: !input humidifier
+              - delay: 2
           - service: humidifier.set_mode
             target:
               entity_id: !input humidifier
@@ -97,10 +119,28 @@ action:
                   entity_id: !input mist_level_entity
                 data:
                   value: !input mist_level
-      - conditions:
+      - alias: Humid enough, stop misting
+        conditions:
           - condition: template
-            value_template: "{{ humidity > (target + band) and is_state(humidifier_entity, 'on') }}"
+            value_template: >
+              {{ humidity > (target + band) and
+                 (is_manual if pause_method == 'idle' else is_on) }}
         sequence:
-          - service: humidifier.turn_off
-            target:
-              entity_id: !input humidifier
+          - if:
+              - condition: template
+                value_template: "{{ pause_method == 'idle' }}"
+            then:
+              - service: humidifier.set_mode
+                target:
+                  entity_id: !input humidifier
+                data:
+                  mode: auto
+              - service: humidifier.set_humidity
+                target:
+                  entity_id: !input humidifier
+                data:
+                  humidity: 30
+            else:
+              - service: humidifier.turn_off
+                target:
+                  entity_id: !input humidifier

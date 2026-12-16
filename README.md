@@ -52,6 +52,11 @@ blueprint in `blueprints/automation/levoit_neoclassic/` turns the humidifier
 on below a target and off above it using any humidity sensor you pick (a
 Zigbee sensor by the plants, for example). Default: 50% ± 3%.
 
+The 450S turns its night light off whenever it is powered off. So by default
+the blueprint stops misting by switching to Auto with a 30% target instead of
+powering off (the humidifier's own sensor reads well above 30%, so it idles),
+which keeps the night light on. Choose "Power off" if you prefer.
+
 Import it from **Settings → Automations → Blueprints → Import blueprint** with
 the raw URL of `hold_humidity_with_sensor.yaml`, or copy the file to
 `/config/blueprints/automation/levoit_neoclassic/`.
