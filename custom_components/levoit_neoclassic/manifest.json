@@ -10,5 +10,5 @@
   "issue_tracker": "https://github.com/MeruFM/ha-levoit-neoclassic/issues",
   "loggers": ["custom_components.levoit_neoclassic"],
   "requirements": ["pyvesync>=3.4.2,<4"],
-  "version": "0.1.2"
+  "version": "0.1.3"
 }

@@ -42,6 +42,8 @@ TIMEOUT = 20
 
 # Codes VeSync uses for an expired or rejected token.
 TOKEN_ERROR_CODES = {-11001022, -11012022, 4001004, -11001024}
+# The device's answer to a command or value it does not accept.
+INVALID_COMMAND_CODES = {11000000}
 # Codes VeSync uses when the device itself is not connected to the cloud.
 OFFLINE_CODES = {-11300030, -11300027, -11000086}
 
@@ -193,11 +195,17 @@ def cmd_target_humidity(value: int) -> tuple[str, dict]:
     return "setTargetHumidity", {"targetHumidity": value, "id": 0}
 
 
-def cmd_mode(mode: str) -> tuple[str, dict]:
-    """Select auto, manual or sleep."""
+def cmd_mode(mode: str) -> list[tuple[str, dict]]:
+    """Select auto, manual or sleep. Returns commands to try in order.
+
+    The 450S reports Auto (with the app's Smart sub-mode) as "autoPro" and
+    rejects workMode "auto" with code 11000000, so Auto tries the names the
+    cloud uses for it, newest first.
+    """
     if mode not in MODES:
         raise ValueError(f"Unsupported mode {mode}")
-    return "setHumidityMode", {"workMode": mode}
+    names = ["autoPro", "auto", "humidity"] if mode == "auto" else [mode]
+    return [("setHumidityMode", {"workMode": name}) for name in names]
 
 
 def cmd_mist_level(level: int) -> tuple[str, dict]:
@@ -371,11 +379,25 @@ class NeoClassicClient:
         result = await self._bypass("post", device, "getHumidifierStatus", {}, write=False)
         return parse_status(result)
 
-    async def send(self, device: Device, command: tuple[str, dict]) -> None:
-        """Send a command built by one of the cmd_* functions."""
-        method, data = command
-        # The VeSync app (and Homebridge) send humidifier writes with PUT.
-        await self._bypass("put", device, method, data, write=True)
+    async def send(
+        self, device: Device, command: tuple[str, dict] | list[tuple[str, dict]]
+    ) -> None:
+        """Send a command built by one of the cmd_* functions.
+
+        A list holds alternatives: each is tried in turn while the device
+        rejects it as invalid (code 11000000).
+        """
+        commands = command if isinstance(command, list) else [command]
+        for index, (method, data) in enumerate(commands):
+            try:
+                # The VeSync app (and Homebridge) send humidifier writes with PUT.
+                await self._bypass("put", device, method, data, write=True)
+            except VeSyncApiError as err:
+                if err.code in INVALID_COMMAND_CODES and index < len(commands) - 1:
+                    _LOGGER.debug("%s rejected %s, trying the next form", device.name, data)
+                    continue
+                raise
+            return
 
     async def _bypass(
         self, http: str, device: Device, method: str, data: dict, *, write: bool

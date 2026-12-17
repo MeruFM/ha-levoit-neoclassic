@@ -183,3 +183,23 @@ async def test_device_list_filters(monkeypatch):
     client, _ = _client(session, monkeypatch)
     devices = await client.get_devices()
     assert [d.cid for d in devices] == ["h"]
+
+
+async def test_mode_falls_back_when_rejected(monkeypatch):
+    session = FakeSession(
+        [
+            {"code": 0, "result": {"code": 11000000}},
+            {"code": 0, "result": {"code": 0, "traceId": "1"}},
+        ]
+    )
+    client, _ = _client(session, monkeypatch)
+    await client.send(DEVICE, api.cmd_mode("auto"))
+    sent = [body["payload"]["data"]["workMode"] for _, _, body in session.calls]
+    assert sent == ["autoPro", "auto"]
+
+
+async def test_last_rejection_is_raised(monkeypatch):
+    session = FakeSession([{"code": 0, "result": {"code": 11000000}}])
+    client, _ = _client(session, monkeypatch)
+    with pytest.raises(VeSyncApiError):
+        await client.send(DEVICE, api.cmd_mode("manual"))

@@ -42,5 +42,7 @@ class NeoClassicEntity(CoordinatorEntity[NeoClassicCoordinator]):
         state = self.state_data
         return super().available and state is not None and state.available
 
-    async def _send(self, command: tuple[str, dict], **expected: Any) -> None:
+    async def _send(
+        self, command: tuple[str, dict] | list[tuple[str, dict]], **expected: Any
+    ) -> None:
         await self.coordinator.async_command(self._cid, command, expected or None)

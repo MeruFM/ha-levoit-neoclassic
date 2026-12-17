@@ -70,7 +70,12 @@ async def test_commands(hass: HomeAssistant, mock_client):
         "humidifier", "set_mode",
         {"entity_id": "humidifier.plant_humidifier", "mode": "sleep"}, blocking=True,
     )
-    mock_client.send.assert_awaited_with(DEVICE, ("setHumidityMode", {"workMode": "sleep"}))
+    mock_client.send.assert_awaited_with(DEVICE, [("setHumidityMode", {"workMode": "sleep"})])
+    await hass.services.async_call(
+        "humidifier", "set_mode",
+        {"entity_id": "humidifier.plant_humidifier", "mode": "auto"}, blocking=True,
+    )
+    assert mock_client.send.await_args.args[1][0] == ("setHumidityMode", {"workMode": "autoPro"})
 
     await hass.services.async_call(
         "number", "set_value",

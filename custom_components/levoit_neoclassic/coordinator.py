@@ -94,7 +94,7 @@ class NeoClassicCoordinator(DataUpdateCoordinator[dict[str, NeoClassicState]]):
     async def async_command(
         self,
         cid: str,
-        command: tuple[str, dict],
+        command: tuple[str, dict] | list[tuple[str, dict]],
         expected: dict[str, Any] | None = None,
     ) -> None:
         """Send a command, show the expected state right away, then re-read."""
